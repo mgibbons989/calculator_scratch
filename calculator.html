@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <link rel="stylesheet" href="styles.css">
-    <script src="calc.js"></script>
+    <script src="calc.js" defer></script>
 
     <title>Calculator</title>
 </head>
@@ -17,105 +17,107 @@
         <div class="calc">
 
             <div class="dis">
-                <div class="eq">
+                <div class="equation" id="equation">
                     prev equation
                 </div>
 
-                <div class="num">
+                <div class="curr-num" id="curr-num">
                     number
                 </div>
 
             </div>
 
-            <div class="calc-grid">
+            <div class="button-grid">
+                <div class="calc-buttons" id="calc-btns">
 
-                <div class="calc-row">
-                    <div class="btn back">
-                        back
+                    <div class="calc-row">
+                        <div class="btn" id="back">
+                            back
+                        </div>
+
+                        <div class="btn" id="clear">
+                            C
+                        </div>
+
+                        <div class="btn" id="%">
+                            %
+                        </div>
+
+                        <div class="btn" id="/">
+                            /
+                        </div>
                     </div>
 
-                    <div class="btn clear">
-                        AC
+                    <div class="calc-row">
+                        <div class="btn" id="7">
+                            7
+                        </div>
+
+                        <div class="btn" id="8">
+                            8
+                        </div>
+
+                        <div class="btn" id="9">
+                            9
+                        </div>
+
+                        <div class="btn" id="*">
+                            x
+                        </div>
                     </div>
 
-                    <div class="btn percent">
-                        %
+                    <div class="calc-row">
+                        <div class="btn" id="4">
+                            4
+                        </div>
+
+                        <div class="btn" id="5">
+                            5
+                        </div>
+
+                        <div class="btn" id="6">
+                            6
+                        </div>
+
+                        <div class="btn" id="-">
+                            -
+                        </div>
                     </div>
 
-                    <div class="btn div">
-                        /
-                    </div>
-                </div>
+                    <div class="calc-row">
+                        <div class="btn" id="1">
+                            1
+                        </div>
 
-                <div class="calc-row">
-                    <div class="btn seven">
-                        7
-                    </div>
+                        <div class="btn" id="2">
+                            2
+                        </div>
 
-                    <div class="btn eight">
-                        8
-                    </div>
+                        <div class="btn" id="3">
+                            3
+                        </div>
 
-                    <div class="btn nine">
-                        9
-                    </div>
-
-                    <div class="btn mult">
-                        x
-                    </div>
-                </div>
-
-                <div class="calc-row">
-                    <div class="btn four">
-                        4
+                        <div class="btn" id="+">
+                            +
+                        </div>
                     </div>
 
-                    <div class="btn five">
-                        5
-                    </div>
+                    <div class="calc-row">
+                        <div class="btn" id="neg">
+                            +/-
+                        </div>
 
-                    <div class="btn six">
-                        6
-                    </div>
+                        <div class="btn" id="0">
+                            0
+                        </div>
 
-                    <div class="btn minus">
-                        -
-                    </div>
-                </div>
+                        <div class="btn" id=".">
+                            dec
+                        </div>
 
-                <div class="calc-row">
-                    <div class="btn one">
-                        1
-                    </div>
-
-                    <div class="btn two">
-                        2
-                    </div>
-
-                    <div class="btn three">
-                        3
-                    </div>
-
-                    <div class="btn plus">
-                        +
-                    </div>
-                </div>
-
-                <div class="calc-row">
-                    <div class="btn neg">
-                        +/-
-                    </div>
-
-                    <div class="btn zero">
-                        0
-                    </div>
-
-                    <div class="btn dec">
-                        dec
-                    </div>
-
-                    <div class="btn equal">
-                        =
+                        <div class="btn" id="=">
+                            =
+                        </div>
                     </div>
                 </div>
             </div>

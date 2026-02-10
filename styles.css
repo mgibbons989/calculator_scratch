@@ -19,13 +19,18 @@ body {
     padding: 10px;
     background-color: rgb(155, 208, 255);
 
-    width: 60%;
-    height: 80%
+    width: 400px;
+    height: 600px;
 }
 
-.calc-grid {
+.button-grid {
+    height: 465px;
+    max-width: 100%;
+}
+
+.calc-buttons {
     display: grid;
-    grid-template-rows: repeat(7, 25fr);
+    grid-template-rows: repeat(5, 25fr);
     gap: 20px;
     height: 100%;
     width: 100%;
@@ -37,22 +42,22 @@ body {
     max-width: 100%;
     border-radius: 20px;
     padding: 10px;
-    height: 20%;
+    height: 100px;
     margin-bottom: 15px;
 }
 
-.eq {
+.equation {
     display: flex;
-    height: 20%;
+    height: 30%;
     width: 100%;
 
     justify-content: right;
     align-items: center;
 }
 
-.num {
+.curr-num {
     display: flex;
-    height: 80%;
+    height: 70%;
     width: 100%;
 
     justify-content: right;
@@ -79,11 +84,11 @@ body {
     width: 100%;
     border-radius: 90%;
 
-    background-color: rgb(255, 156, 81);
+    background-color: rgba(255, 159, 207, 0.886);
 
 }
 
 .btn:hover {
-    background-color: rgb(228, 139, 72);
+    background-color: rgba(255, 131, 193, 0.886);
     transition: all ease-in-out 0.2s;
 }
