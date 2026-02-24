@@ -1,7 +1,6 @@
 // create and add it to a stack
 // there is a built in stack, but I need to use properties like peek and checking if empty
 // so we're going to use a constructor
-
 class Stack {
     constructor() {
         this.items = [];
@@ -38,11 +37,14 @@ function isNumber(val) {
     return !isNaN(val);
 }
 
-const operations = ["/", "*", "-", "+"]
-
 function readInput(buttonClicked) {
     if (isNumber(buttonClicked.id)) {
-        currNum += buttonClicked.id
+        if (currNum === '0') {
+            currNum = buttonClicked.id
+        }
+        else {
+            currNum += buttonClicked.id
+        }
     }
     else {
         if (operations.includes(buttonClicked.id)) {
@@ -76,30 +78,54 @@ function checkBtn(buttonClicked) {
         case 'back':
             // this back button should check the end of the inputStack and if not a number, just pop
             // but if is a number, remove the end number from it
+
             if (isNumber(inputStack.peek())) {
-                inputStack[inputStack.length - 1] = inputStack[inputStack.length - 1].slice(0, -1)
+
+                const str = String(inputStack[inputStack.length - 1]).slice(0, -1)
+
+                if (str === "") {
+                    inputStack.pop()
+                }
+                else {
+                    inputStack[inputStack.length - 1] = Number(str)
+                }
+
             }
             else {
                 inputStack.pop()
             }
+            break;
 
         case 'neg':
-            currNum = '-' + currNum
+            if (currNum[0] === '-') {
+                currNum = currNum.slice(1)
+            }
+            else {
+                currNum = '-' + currNum
+            }
+            break;
 
         case '%':
             let num = Number(currNum) / 100
             currNum = num.toString()
+            break;
         // IDK IF I WANT TO DISPLAY TO BE A DECIMAL
 
         case 'clear':
             currNum = ""
+            break;
 
         case '.':
-            currNum += "."
+            if (!currNum.includes('.')) {
+                currNum += '.'
+            }
+
+            break;
 
         case '=':
             inputStack.push(Number(currNum))
             readEquation(inputStack)
+            break;
     }
 }
 // figure out the precedence for our equation
@@ -143,7 +169,36 @@ function infixToPostfix(exp) {
 
 function evaluate(exp) {
     // this is a postfix evaluation
+    let evalStack = []
 
+    for (let token of exp) {
+        if (!operations.includes(token)) {
+            evalStack.push(token)
+        }
+
+        else {
+            let val1 = evalStack.pop();
+            let val2 = evalStack.pop();
+
+            switch (token) {
+                case '+':
+                    evalStack.push(val2 + val1)
+                    break;
+                case '-':
+                    evalStack.push(val2 - val1)
+                    break;
+                case '*':
+                    evalStack.push(val2 * val1)
+                    break;
+                case '/':
+                    let div = val2 / val1
+                    evalStack.push(Number(div.toPrecision(10)))
+                    break;
+            }
+        }
+    }
+
+    return evalStack.pop()
 
 }
 
@@ -155,6 +210,7 @@ function readEquation(inputStack) {
 
     let equation = infixToPostfix(inputStack)
     // this is a new stack/array with the post fix equation
+
     // evaluate the expression
     let result = evaluate(equation)
 
@@ -162,9 +218,6 @@ function readEquation(inputStack) {
 
     // eventually make the C button be the AC button here
 
-
-
-    // we need to covert the infix to postfix using our stack
 }
 
 // get the calculator buttons (not actually buttons, might change this later)
@@ -178,7 +231,8 @@ btns.addEventListener('click', function (event) {
 });
 
 const inputStack = new Stack()
-let currnumDisplay = ""
-let currNum = ""
+
+const operations = ["/", "*", "-", "+"]
+let currNum = "0"
 
 
