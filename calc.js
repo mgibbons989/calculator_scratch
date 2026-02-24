@@ -56,7 +56,7 @@ function readInput(buttonClicked) {
             }
             else {
                 // check if we're replacing the operation
-                if (!isNumber(inputStack.at(-1))) {
+                if (!isNumber(inputStack.peek())) {
                     inputStack[inputStack.length - 1] = buttonClicked.id
                 }
             }
@@ -76,7 +76,7 @@ function checkBtn(buttonClicked) {
         case 'back':
             // this back button should check the end of the inputStack and if not a number, just pop
             // but if is a number, remove the end number from it
-            if (isNumber(inputStack.at(-1))) {
+            if (isNumber(inputStack.peek())) {
                 inputStack[inputStack.length - 1] = inputStack[inputStack.length - 1].slice(0, -1)
             }
             else {
@@ -114,44 +114,49 @@ function precedence(c) {
         return -1
     }
 }
+
 function infixToPostfix(exp) {
-    let chars = []
-    let res = ''
+    let stack = []
+    let res = []
 
 
-    for (let i = 0; i < exp.length; i++) {
-        let c = exp[i]
-        if (operations.includes(c)) {
-            res += c
+    for (let c of exp) {
+
+        if (!operations.includes(c)) {
+            res.push(c)
         }
+
         else {
-            while (chars.length > 0 &&
-                (prec(chars[chars.length - 1]) > prec(c)
-                    || (prec(chars[chars.length - 1]) === prec(c)))) {
-
-                res += chars.pop()
-
+            while (stack.length > 0 && (prec(stack[stack.length - 1]) >= prec(c))) {
+                res.push(stack.pop())
             }
-            chars.push(c)
+            stack.push(c)
         }
     }
-    while (chars.length > 0) {
-        res += chars.pop();
+
+    while (stack.length > 0) {
+        res.push(stack.pop())
     }
+
     return res
 }
+
+function evaluate(exp) {
+    // this is a postfix evaluation
+
+
+}
+
 // only happens when the equals sign is pushed
 function readEquation(inputStack) {
     // add prev equation to prev equation area, as in put input stack as a string
 
     // perform the operation
 
-    let result = 0
-
     let equation = infixToPostfix(inputStack)
-
-
-
+    // this is a new stack/array with the post fix equation
+    // evaluate the expression
+    let result = evaluate(equation)
 
     // display the result
 
