@@ -31,6 +31,10 @@ class Stack {
     clear() {
         this.items = []
     }
+
+    join(sep = "") {
+        return this.items.join(sep)
+    }
 }
 
 function isNumber(val) {
@@ -38,12 +42,17 @@ function isNumber(val) {
 }
 
 function readInput(buttonClicked) {
+    if (currNum === "0") {
+        numDisplay.textContent = buttonClicked.id
+    }
+
     if (isNumber(buttonClicked.id)) {
         if (currNum === '0') {
             currNum = buttonClicked.id
         }
         else {
             currNum += buttonClicked.id
+            numDisplay.textContent += buttonClicked.id
         }
     }
     else {
@@ -55,11 +64,13 @@ function readInput(buttonClicked) {
                 inputStack.push(Number(currNum))
                 inputStack.push(buttonClicked.id)
                 currNum = ""
+                numDisplay.textContent += ` ${buttonClicked.id} `
             }
             else {
                 // check if we're replacing the operation
                 if (!isNumber(inputStack.peek())) {
                     inputStack[inputStack.length - 1] = buttonClicked.id
+                    numDisplay.textContent[-2] = buttonClicked.id
                 }
             }
         }
@@ -74,7 +85,7 @@ function readInput(buttonClicked) {
 }
 
 function checkBtn(buttonClicked) {
-    switch (buttonClicked) {
+    switch (buttonClicked.id) {
         case 'back':
             // this back button should check the end of the inputStack and if not a number, just pop
             // but if is a number, remove the end number from it
@@ -113,11 +124,13 @@ function checkBtn(buttonClicked) {
 
         case 'clear':
             currNum = ""
+            numDisplay.textContent = "0"
             break;
 
         case '.':
             if (!currNum.includes('.')) {
                 currNum += '.'
+                numDisplay.textContent += "."
             }
 
             break;
@@ -204,17 +217,19 @@ function evaluate(exp) {
 
 // only happens when the equals sign is pushed
 function readEquation(inputStack) {
+    console.log(inputStack)
     // add prev equation to prev equation area, as in put input stack as a string
+    prevEq.textContent = inputStack.join(" ")
 
-    // perform the operation
-
-    let equation = infixToPostfix(inputStack)
-    // this is a new stack/array with the post fix equation
-
-    // evaluate the expression
-    let result = evaluate(equation)
+    // perform and evaluate the operation
+    let equ = infixToPostfix(inputStack.items)
+    let result = evaluate(equ)
+    // replace input stack with the result in case the user wants to continue with the number
+    inputStack.clear()
+    inputStack.push(result)
 
     // display the result
+    numDisplay.textContent = result
 
     // eventually make the C button be the AC button here
 
@@ -232,7 +247,14 @@ btns.addEventListener('click', function (event) {
 
 const inputStack = new Stack()
 
+// prev equation class and id is "equation"
+// number display is "curr-num"
+// document.getELementById(id).innerHTM = new HTML
+
+let numDisplay = document.getElementById("curr-num")
+let prevEq = document.getElementById("equation")
+
 const operations = ["/", "*", "-", "+"]
 let currNum = "0"
-
+numDisplay.textContent = currNum
 
