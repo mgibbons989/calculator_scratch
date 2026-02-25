@@ -35,6 +35,10 @@ class Stack {
     join(sep = "") {
         return this.items.join(sep)
     }
+
+    get length() {
+        return this.items.length
+    }
 }
 
 function isNumber(val) {
@@ -43,7 +47,7 @@ function isNumber(val) {
 
 function readInput(buttonClicked) {
     if (isNumber(buttonClicked.id)) {
-        if (currNum === '0') {
+        if (currNum === '0' && inputStack.isEmpty()) {
             currNum = buttonClicked.id
             numDisplay.textContent = buttonClicked.id
         }
@@ -65,9 +69,13 @@ function readInput(buttonClicked) {
             }
             else {
                 // check if we're replacing the operation
-                if (!isNumber(inputStack.peek()) && currNum.length === 0) {
-                    inputStack[inputStack.length - 1] = buttonClicked.id
-                    numDisplay.textContent[-2] = buttonClicked.id
+                if (!isNumber(inputStack.peek()) && currNum === "0") {
+                    inputStack.items[inputStack.length - 1] = buttonClicked.id
+
+                    // numDisplay.textContent.at(-2) = buttonClicked.id
+                    let text = numDisplay.textContent
+                    numDisplay.textContent = text.slice(0, -2) + buttonClicked.id + text.slice(-1)
+
                 }
                 else {
                     console.log("non empty non replacing " + buttonClicked.id)
@@ -83,7 +91,7 @@ function readInput(buttonClicked) {
         }
 
     }
-    console.log("Display: " + numDisplay.textContent)
+    console.log("Display: " + numDisplay.textContent + "end")
     console.log("Input Stack: " + inputStack.join(","))
     console.log("Current Number: " + currNum)
     console.log("")
@@ -94,11 +102,14 @@ function checkBtn(buttonClicked) {
 
     switch (buttonClicked.id) {
         case 'back':
+
             // this back button should check the end of the inputStack and if not a number, just pop
             // but if is a number, remove the end number from it
 
             if (currNum !== "0") {
-                console.log("Greater than 0")
+                prevEq.textContent = ""
+                console.log(typeof currNum)
+
                 if (currNum.length > 1) {
                     currNum = currNum.slice(0, -1)
                     numDisplay.textContent = numDisplay.textContent.slice(0, -1)
@@ -109,24 +120,31 @@ function checkBtn(buttonClicked) {
                 }
             }
             else {
-                if (isNumber(inputStack.peek())) {
+                if (!inputStack.isEmpty()) {
 
-                    const str = String(inputStack[inputStack.length - 1]).slice(0, -1)
+                    if (isNumber(inputStack.peek())) {
 
-                    if (str === "") {
-                        inputStack.pop()
+                        const str = String(inputStack.items[inputStack.length - 1]).slice(0, -1)
+
+                        if (str === "") {
+                            inputStack.pop()
+                        }
+                        else {
+                            inputStack.items[inputStack.length - 1] = Number(str)
+                        }
+
                     }
                     else {
-                        inputStack[inputStack.length - 1] = Number(str)
+                        inputStack.pop()
+                        if (!inputStack.isEmpty()) {
+                            currNum = String(inputStack.peek())
+                        }
+                        else {
+                            currNum = "0"
+                        }
                     }
-
+                    numDisplay.textContent = numDisplay.textContent.slice(0, -3)
                 }
-                else {
-                    inputStack.pop()
-                    currNum = String(inputStack[-1])
-                }
-
-                numDisplay.textContent = numDisplay.textContent.slice(0, -1)
             }
 
             break;
@@ -159,6 +177,7 @@ function checkBtn(buttonClicked) {
                 currNum = "0"
                 numDisplay.textContent = currNum
                 inputStack.clear()
+                document.getElementById("clear").textContent = "C"
             }
 
             break;
@@ -247,7 +266,7 @@ function evaluate(exp) {
         }
     }
 
-    return evalStack.pop()
+    return String(evalStack.pop())
 
 }
 
@@ -261,14 +280,14 @@ function readEquation(inputStack) {
     let result = evaluate(equ)
     // replace input stack with the result in case the user wants to continue with the number
     inputStack.clear()
-    inputStack.push(result)
+    inputStack.push(Number(result))
 
     // display the result
     numDisplay.textContent = result
-    currNum = Number(result)
+    currNum = result
 
     // eventually make the C button be the AC button here
-
+    document.getElementById('clear').textContent = "AC"
 }
 
 // get the calculator buttons (not actually buttons, might change this later)
