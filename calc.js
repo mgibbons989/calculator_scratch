@@ -42,13 +42,10 @@ function isNumber(val) {
 }
 
 function readInput(buttonClicked) {
-    if (currNum === "0") {
-        numDisplay.textContent = buttonClicked.id
-    }
-
     if (isNumber(buttonClicked.id)) {
         if (currNum === '0') {
             currNum = buttonClicked.id
+            numDisplay.textContent = buttonClicked.id
         }
         else {
             currNum += buttonClicked.id
@@ -63,48 +60,75 @@ function readInput(buttonClicked) {
             if (inputStack.isEmpty()) {
                 inputStack.push(Number(currNum))
                 inputStack.push(buttonClicked.id)
-                currNum = ""
+                currNum = "0"
                 numDisplay.textContent += ` ${buttonClicked.id} `
             }
             else {
                 // check if we're replacing the operation
-                if (!isNumber(inputStack.peek())) {
+                if (!isNumber(inputStack.peek()) && currNum.length === 0) {
                     inputStack[inputStack.length - 1] = buttonClicked.id
                     numDisplay.textContent[-2] = buttonClicked.id
+                }
+                else {
+                    console.log("non empty non replacing " + buttonClicked.id)
+                    inputStack.push(Number(currNum))
+                    inputStack.push(buttonClicked.id)
+                    currNum = "0"
+                    numDisplay.textContent += ` ${buttonClicked.id} `
                 }
             }
         }
         else {
-            if (!inputStack.isEmpty()) {
-                checkBtn(buttonClicked)
-            }
+            checkBtn(buttonClicked)
         }
 
     }
+    console.log("Display: " + numDisplay.textContent)
+    console.log("Input Stack: " + inputStack.join(","))
+    console.log("Current Number: " + currNum)
+    console.log("")
 
 }
 
 function checkBtn(buttonClicked) {
+
     switch (buttonClicked.id) {
         case 'back':
             // this back button should check the end of the inputStack and if not a number, just pop
             // but if is a number, remove the end number from it
 
-            if (isNumber(inputStack.peek())) {
-
-                const str = String(inputStack[inputStack.length - 1]).slice(0, -1)
-
-                if (str === "") {
-                    inputStack.pop()
+            if (currNum !== "0") {
+                console.log("Greater than 0")
+                if (currNum.length > 1) {
+                    currNum = currNum.slice(0, -1)
+                    numDisplay.textContent = numDisplay.textContent.slice(0, -1)
                 }
                 else {
-                    inputStack[inputStack.length - 1] = Number(str)
+                    currNum = "0"
+                    numDisplay.textContent = currNum
                 }
-
             }
             else {
-                inputStack.pop()
+                if (isNumber(inputStack.peek())) {
+
+                    const str = String(inputStack[inputStack.length - 1]).slice(0, -1)
+
+                    if (str === "") {
+                        inputStack.pop()
+                    }
+                    else {
+                        inputStack[inputStack.length - 1] = Number(str)
+                    }
+
+                }
+                else {
+                    inputStack.pop()
+                    currNum = String(inputStack[-1])
+                }
+
+                numDisplay.textContent = numDisplay.textContent.slice(0, -1)
             }
+
             break;
 
         case 'neg':
@@ -123,8 +147,20 @@ function checkBtn(buttonClicked) {
         // IDK IF I WANT TO DISPLAY TO BE A DECIMAL
 
         case 'clear':
-            currNum = ""
-            numDisplay.textContent = "0"
+            if (prevEq.textContent === "") {
+                console.log("Clear the equation line")
+                currNum = "0"
+                numDisplay.textContent = currNum
+                inputStack.clear()
+            }
+            else {
+                console.log("Clear everything")
+                prevEq.textContent = ""
+                currNum = "0"
+                numDisplay.textContent = currNum
+                inputStack.clear()
+            }
+
             break;
 
         case '.':
@@ -142,7 +178,7 @@ function checkBtn(buttonClicked) {
     }
 }
 // figure out the precedence for our equation
-function precedence(c) {
+function prec(c) {
     if (c === '/' || c === '*') {
         return 2
     }
@@ -217,7 +253,6 @@ function evaluate(exp) {
 
 // only happens when the equals sign is pushed
 function readEquation(inputStack) {
-    console.log(inputStack)
     // add prev equation to prev equation area, as in put input stack as a string
     prevEq.textContent = inputStack.join(" ")
 
@@ -230,6 +265,7 @@ function readEquation(inputStack) {
 
     // display the result
     numDisplay.textContent = result
+    currNum = Number(result)
 
     // eventually make the C button be the AC button here
 
