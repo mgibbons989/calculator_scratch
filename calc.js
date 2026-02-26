@@ -51,9 +51,15 @@ function readInput(buttonClicked) {
             currNum = buttonClicked.id
             numDisplay.textContent = buttonClicked.id
         }
+        else if (currNum === "0" && !inputStack.isEmpty()) {
+            {
+                currNum = buttonClicked.id
+                numDisplay.textContent += buttonClicked.id
+            }
+        }
         else {
             currNum += buttonClicked.id
-            numDisplay.textContent += buttonClicked.id
+            numDisplay.textContent += `${buttonClicked.id}`
         }
     }
     else {
@@ -77,12 +83,22 @@ function readInput(buttonClicked) {
                     numDisplay.textContent = text.slice(0, -2) + buttonClicked.id + text.slice(-1)
 
                 }
-                else {
+                else { //we're not replacing the operation
                     console.log("non empty non replacing " + buttonClicked.id)
-                    inputStack.push(Number(currNum))
-                    inputStack.push(buttonClicked.id)
-                    currNum = "0"
-                    numDisplay.textContent += ` ${buttonClicked.id} `
+                    // we need to check the current number for the value at the top of the inputStack
+                    if (Number(currNum) !== inputStack.peek()) {
+                        inputStack.push(Number(currNum))
+                        inputStack.push(buttonClicked.id)
+                        currNum = "0"
+                        numDisplay.textContent += ` ${buttonClicked.id} `
+                    }
+                    else {
+                        prevEq.textContent = ""
+                        inputStack.push(buttonClicked.id)
+                        currNum = "0"
+                        numDisplay.textContent += ` ${buttonClicked.id} `
+                    }
+
                 }
             }
         }
@@ -103,44 +119,61 @@ function checkBtn(buttonClicked) {
     switch (buttonClicked.id) {
         case 'back':
 
-            // this back button should check the end of the inputStack and if not a number, just pop
-            // but if is a number, remove the end number from it
+            // if the current number exists ONLY (as in we're currently writing the number)
+            if (currNum !== "0" && Number(currNum) !== inputStack.peek()) {
 
-            if (currNum !== "0") {
                 prevEq.textContent = ""
-                console.log(typeof currNum)
+                if (numDisplay.textContent.at(-1) === "%") {
+                    currNum = (Number(currNum) * 100).toString()
+                    numDisplay.textContent = numDisplay.textContent.slice(0, -1)
+                    break;
+                }
+
+                // then if we have more than one digit
 
                 if (currNum.length > 1) {
                     currNum = currNum.slice(0, -1)
                     numDisplay.textContent = numDisplay.textContent.slice(0, -1)
                 }
-                else {
+                else if (currNum.length === 1) {
                     currNum = "0"
-                    numDisplay.textContent = currNum
+                    numDisplay.textContent = numDisplay.textContent.slice(0, -1)
+                    if (numDisplay.textContent.length === 0) {
+                        numDisplay.textContent = currNum
+                    }
                 }
             }
-            else {
-                if (!inputStack.isEmpty()) {
+            else { //if we're not writing a number, but still want to backspace
+                if (!inputStack.isEmpty()) { //if actually something to backspace
 
-                    if (isNumber(inputStack.peek())) {
+                    if (numDisplay.textContent.at(-1) === "%") {
+                        inputStack.items[inputStack.length - 1] = inputStack.peek() * 100
+                        currNum = inputStack.peek().toString()
+                        numDisplay.textContent = numDisplay.textContent.slice(0, -1)
+                        break;
+                    }
+
+                    if (isNumber(inputStack.peek())) { //if we're backspacing a number
 
                         const str = String(inputStack.items[inputStack.length - 1]).slice(0, -1)
 
-                        if (str === "") {
+                        if (str === "") { //check if deleting this number will result in a zero
                             inputStack.pop()
                         }
                         else {
+                            // if it doesn't result in a zero, fix it
                             inputStack.items[inputStack.length - 1] = Number(str)
                         }
 
                     }
-                    else {
+                    else { //we're removing an operation
+
                         inputStack.pop()
-                        if (!inputStack.isEmpty()) {
+                        if (!inputStack.isEmpty()) { //if the stack isn't empty then we need the current number is the previous one
                             currNum = String(inputStack.peek())
                         }
                         else {
-                            currNum = "0"
+                            currNum = "0" //if the stack is empty, we're reset to 0
                         }
                     }
                     numDisplay.textContent = numDisplay.textContent.slice(0, -3)
@@ -155,12 +188,14 @@ function checkBtn(buttonClicked) {
             }
             else {
                 currNum = '-' + currNum
+
             }
             break;
 
         case '%':
             let num = Number(currNum) / 100
             currNum = num.toString()
+            numDisplay.textContent += `${buttonClicked.id}`
             break;
         // IDK IF I WANT TO DISPLAY TO BE A DECIMAL
 
@@ -191,7 +226,9 @@ function checkBtn(buttonClicked) {
             break;
 
         case '=':
-            inputStack.push(Number(currNum))
+            if (inputStack.peek() !== Number(currNum)) {
+                inputStack.push(Number(currNum))
+            }
             readEquation(inputStack)
             break;
     }
