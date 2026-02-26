@@ -47,6 +47,7 @@ function isNumber(val) {
 
 function readInput(buttonClicked) {
     if (isNumber(buttonClicked.id)) {
+
         if (currNum === '0' && inputStack.isEmpty()) {
             currNum = buttonClicked.id
             numDisplay.textContent = buttonClicked.id
@@ -58,8 +59,17 @@ function readInput(buttonClicked) {
             }
         }
         else {
-            currNum += buttonClicked.id
-            numDisplay.textContent += `${buttonClicked.id}`
+            if (prevEq.textContent.length > 0) {
+                prevEq.textContent = ""
+                currNum = buttonClicked.id
+                numDisplay.textContent = currNum
+                inputStack.clear()
+            }
+            else {
+                currNum += buttonClicked.id
+                numDisplay.textContent += `${buttonClicked.id}`
+            }
+
         }
     }
     else {
@@ -84,7 +94,6 @@ function readInput(buttonClicked) {
 
                 }
                 else { //we're not replacing the operation
-                    console.log("non empty non replacing " + buttonClicked.id)
                     // we need to check the current number for the value at the top of the inputStack
                     if (Number(currNum) !== inputStack.peek()) {
                         inputStack.push(Number(currNum))
@@ -184,11 +193,14 @@ function checkBtn(buttonClicked) {
 
         case 'neg':
             if (currNum[0] === '-') {
+                let len = currNum.length
+                numDisplay.textContent = numDisplay.textContent.slice(0, -len) + numDisplay.textContent.slice(-(len - 1))
                 currNum = currNum.slice(1)
             }
             else {
+                let len = currNum.length
+                numDisplay.textContent = numDisplay.textContent.slice(0, -len) + '-' + numDisplay.textContent.slice(-len)
                 currNum = '-' + currNum
-
             }
             break;
 
@@ -349,4 +361,5 @@ let prevEq = document.getElementById("equation")
 const operations = ["/", "*", "-", "+"]
 let currNum = "0"
 numDisplay.textContent = currNum
+prevEq.textContent = ""
 
